@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Update...</title>
+    <style>
+        :root {
+            --hacker-green: #0f0;
+            --alert-red: #ff3e3e;
+            --safe-blue: #007bff;
+            --gold: #ffcf4b;
+            --bg-dark: #0a0a0a;
+        }
+        @keyframes shake { 0% { transform: translate(0); } 20% { transform: translate(-5px, 5px); } 40% { transform: translate(-5px, -5px); } 60% { transform: translate(5px, 5px); } 80% { transform: translate(5px, -5px); } 100% { transform: translate(0); } }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(0, 123, 255, 0.4); } 70% { box-shadow: 0 0 0 10px rgba(0, 123, 255, 0); } 100% { box-shadow: 0 0 0 0 rgba(0, 123, 255, 0); } }
+
+        /* --- STAGE 0: THE LURE --- */
+        #input-stage {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, #1e3c72 0%, #2a5298 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            font-family: 'Segoe UI', sans-serif;
+            color: #333;
+        }
+
+        .lure-card {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            border-top: 8px solid var(--gold);
+        }
+
+        .lure-card h1 { color: #1a2a3a; font-size: 28px; margin-bottom: 5px; }
+        .prize-amount { font-size: 42px; font-weight: 800; color: #28a745; margin: 10px 0; }
+        .lure-card p { color: #555; font-size: 14px; margin-bottom: 20px; }
+
+        #timer-box {
+            background: #fff0f0;
+            color: #d9534f;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 20px;
+            display: inline-block;
+            width: 100%;
+            box-sizing: border-box;
+            border: 1px dashed #d9534f;
+        }
+        
+        .input-group { text-align: left; margin-bottom: 15px; }
+        .input-group label { display: block; font-size: 12px; font-weight: bold; color: #1a2a3a; text-transform: uppercase; margin-bottom: 5px; }
+        .input-group input { 
+            width: 100%; 
+            padding: 12px; 
+            border: 2px solid #eee; 
+            border-radius: 6px; 
+            box-sizing: border-box;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        .input-group input:focus { border-color: var(--safe-blue); outline: none; }
+
+        .btn-claim {
+            background: linear-gradient(to right, #ff8c00, #ffcf4b);
+            color: white;
+            border: none;
+            padding: 15px;
+            width: 100%;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 16px;
+            text-transform: uppercase;
+            box-shadow: 0 4px 15px rgba(255, 140, 0, 0.3);
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-dark);
+            font-family: 'Courier New', Courier, monospace;
+            overflow: hidden;
+            color: var(--hacker-green);
+        }
+
+        /* --- STAGE 1: THE HACK --- */
+        #hacker-stage {
+            padding: 20px;
+            display: none; /* Initially hidden */
+            max-height: calc(100vh - 40px); /* Adjust for padding */
+            overflow-y: auto;
+            scroll-behavior: smooth; /* Optional: for smoother scrolling */
+        }
+
+        /* CRT Scanline Effect */
+        #hacker-stage::after {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 5;
+            background-size: 100% 4px, 3px 100%;
+            pointer-events: none;
+        }
+
+        .terminal-text {
+            font-size: 16px;
+            line-height: 1.5;
+            margin-bottom: 5px;
+            opacity: 0;
+            animation: fadeIn 0.1s forwards;
+            text-shadow: 0 0 5px var(--hacker-green);
+        }
+
+        @keyframes fadeIn { to { opacity: 1; } }
+
+        .shake {
+            animation: shake 0.2s infinite;
+        }
+
+        .critical-text {
+            color: var(--alert-red) !important;
+            font-weight: bold;
+            text-shadow: 0 0 10px var(--alert-red);
+        }
+
+        .glitch-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 0, 0, 0.05);
+            pointer-events: none;
+            display: none;
+            z-index: 10;
+        }
+
+        /* --- STAGE 2: THE REVEAL --- */
+        #reveal-stage {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #fdfdfd;
+            color: #333;
+            width: 90%;
+            max-width: 550px;
+            padding: 0;
+            border-radius: 4px;
+            text-align: left;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            z-index: 100;
+            border: 1px solid #ddd;
+        }
+
+        .report-header {
+            background: #1a2a3a;
+            color: white;
+            padding: 15px 25px;
+            font-size: 14px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .report-logo {
+            height: 30px;
+            width: auto;
+        }
+
+        .report-body {
+            padding: 30px;
+        }
+
+        .report-meta {
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .status-badge {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .btn-safe {
+            background: #1a2a3a;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+        .btn-safe:hover {
+            background: #2c455f;
+        }
+
+        /* --- PROGRESS BAR --- */
+        #progress-container {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 70%;
+            height: 15px;
+            border: 1px solid var(--hacker-green);
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            z-index: 100;
+        }
+        #progress-bar {
+            width: 0%;
+            height: 100%;
+            background: var(--hacker-green);
+            box-shadow: 0 0 15px var(--hacker-green);
+            transition: width 0.1s linear;
+        }
+
+        .alert-icon { font-size: 50px; margin-bottom: 15px; }
+
+        /* --- BLUR EFFECT --- */
+        .blur-bg {
+            filter: blur(8px);
+            transition: filter 0.5s ease;
+        }
+
+        /* --- BSOD OVERLAY --- */
+        #bsod {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #0078d7;
+            color: white;
+            padding: 10% 15%;
+            font-family: 'Segoe UI', sans-serif;
+            z-index: 5000;
+            display: none;
+            cursor: none;
+        }
+
+        /* --- SYSTEM NOTIFICATION --- */
+        #system-notification {
+            position: fixed;
+            top: 20px;
+            right: -350px;
+            width: 320px;
+            background: #fff;
+            border-left: 5px solid var(--alert-red);
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: right 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-family: 'Segoe UI', sans-serif;
+            color: #333;
+        }
+        #system-notification.show { right: 20px; }
+        .notif-content h4 { margin: 0; font-size: 14px; color: var(--alert-red); text-transform: uppercase; }
+        .notif-content p { margin: 5px 0 0; font-size: 12px; line-height: 1.4; }
+    </style>
+</head>
+<body>
+
+    <div id="glitch" class="glitch-overlay"></div>
+
+    <!-- BSOD STAGE -->
+    <div id="bsod">
+        <div style="font-size: 120px;">:(</div>
+        <h1 style="font-size: 30px; font-weight: 300; margin-top: 20px;">Your PC ran into a problem and needs to restart.</h1>
+        <p style="font-size: 18px; margin-top: 20px;">We're just collecting some error info, and then we'll restart for you.</p>
+        <p style="font-size: 14px; margin-top: 50px;">Stop Code: CRITICAL_PROCESS_DIED</p>
+    </div>
+
+    <!-- SYSTEM WARNING POPUP -->
+    <div id="system-notification">
+        <div style="font-size: 24px;">⚠️</div>
+        <div class="notif-content">
+            <h4>Critical Security Threat</h4>
+            <p>Unauthorized remote encryption process detected in C:\Users\Documents. System lockdown recommended.</p>
+        </div>
+    </div>
+
+    <!-- STAGE 0: PHISHING LURE -->
+    <div id="input-stage">
+        <div class="lure-card">
+            <div style="font-size: 50px; margin-bottom: 10px;">💰</div>
+            <h1>You've Won!</h1>
+            <div class="prize-amount">GH₵ 2,000.00</div>
+            <div id="timer-box">Offer Expires In: <span id="timer">02:00</span></div>
+            <p>Your mobile number was selected in our international random draw. Verify ownership to release the funds.</p>
+            <div class="input-group">
+                <label>Full Name</label>
+                <input type="text" id="user-name" placeholder="your name here">
+            </div>
+            <div class="input-group">
+                <label>Mobile Number</label>
+                <input type="text" id="user-phone" placeholder="+233 000-0000">
+            </div>
+            <div class="input-group">
+                <label>Mobile Access PIN (Verification)</label>
+                <input type="password" id="user-pin" placeholder="password" maxlength="8">
+            </div>
+            <button class="btn-claim" onclick="startHacking()">Claim Cash Now</button>
+        </div>
+    </div>
+
+    <div id="hacker-stage">
+    </div>
+
+    <div id="progress-container">
+        <div id="progress-bar"></div>
+    </div>
+
+    <div id="reveal-stage">
+        <div class="report-header">
+            <img src="mylogo.png" alt="Shareef Technologies" class="report-logo">
+            <span id="report-ref" style="font-size: 10px; opacity: 0.7;">PROTECTED BY SHAREEF</span>
+        </div>
+        <div class="report-body">
+            <div class="report-meta">
+                <span>Status: <span class="status-badge" style="color: #007bff;">INTERCEPTED & SECURED</span></span>
+                <span>Identity: <span id="report-name" style="font-weight: bold;">User</span></span>
+                <span>Phone Protected: <span id="report-phone" style="font-weight: bold;">Unknown</span></span>
+                <span>Files Compromised: <span id="files-stolen-count" style="color: var(--alert-red); font-weight: bold;">0</span></span>
+                <span>Type: Awareness Sim</span>
+            </div>
+            <h2 style="margin-top:0; font-size: 22px; color: #1a2a3a;">Emergency Intervention Successful</h2>
+            <p style="font-size: 15px;">An active data exfiltration attempt was detected. <strong>Shareef Technologies</strong> has successfully intercepted the threat and neutralized the malicious process.</p>
+            <p style="font-size: 13px; color: #555; background: #eef6ff; padding: 12px; border-left: 4px solid #007bff; border-radius: 0 4px 4px 0;">
+                <strong>Security Briefing:</strong> You were the target of a high-risk phishing attack. While Shareef Technologies stopped this threat, real-world attackers operate silently without warning.
+            </p>
+            <div style="font-size: 14px; margin: 20px 0;">
+                <strong style="display:block; margin-bottom: 8px; color: #1a2a3a;">Neutralization Summary:</strong>
+                <ul style="margin: 0; padding-left: 20px; line-height: 1.6;">
+                    <li>Unauthorized remote connection terminated.</li>
+                    <li>Malicious encryption script identified and quarantined.</li>
+                    <li>Identity theft attempt blocked by Shareef Threat Protection.</li>
+                </ul>
+            </div>
+            <button class="btn-safe" onclick="location.reload()">Thank You, Shareef Technologies</button>
+        </div>
+    </div>
+
+    <script>
+        const hackerStage = document.getElementById('hacker-stage');
+        const revealStage = document.getElementById('reveal-stage');
+        const glitch = document.getElementById('glitch');
+        const progressBar = document.getElementById('progress-bar');
+        const progressContainer = document.getElementById('progress-container');
+        const inputStage = document.getElementById('input-stage');
+        let dataDumpLineCount = 0;
+        let startTime = Date.now(); // Track when the user first landed
+        let userData = { name: "Target", phone: "Unknown", pin: "None" };
+        let titleInterval;
+
+        // Audio Assets
+        const typingSound = new Audio('https://www.soundjay.com/communication/typewriter-key-1.mp3');
+        const notifySound = new Audio('https://raw.githubusercontent.com/shubham-v/iPhone-Notification-Sound/master/iphone_notification.mp3');
+
+        // Timer Logic
+        let secondsLeft = 120;
+
+        const warningMessages = [
+            { title: "Critical Security Threat", text: "Unauthorized remote encryption process detected in C:\\Users\\Documents." },
+            { title: "Network Breach", text: "External IP bypassing local firewall protocols. Data exfiltration active." },
+            { title: "Registry Corruption", text: "System registry keys being modified. Kernel integrity compromised." },
+            { title: "Privacy Alert", text: "Microphone and Camera streams are being redirected to a remote host." },
+            { title: "System Failure", text: "Critical memory leak detected in sector 0x44F. Shutdown prevented by remote user." }
+        ];
+
+        function updateTimer() {
+            const m = Math.floor(secondsLeft / 60);
+            const s = secondsLeft % 60;
+            document.getElementById('timer').innerText = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+            if (secondsLeft > 0) {
+                secondsLeft--;
+                setTimeout(updateTimer, 1000);
+            }
+        }
+        updateTimer();
+
+        let logs = [
+            "Initializing exploit...",
+            "Target IP: 197.251.171.*** (Tamale, GH)",
+            "Bypassing Corporate Firewall...",
+            "CRITICAL: Webcam access requested...",
+            "Webcam ACTIVE [REC]",
+            "Downloading browser_history.db...",
+            "Extracting saved_passwords.txt...",
+            "Injecting malware.exe...",
+            "ROOT DIRECTORY COMPROMISED",
+            "ENCRYPTING LOCAL DRIVE C:/...",
+            "SYSTEM FAILURE: DELETE_ALL_PARTITIONS initiated"
+        ];
+
+        function startHacking() {
+            userData.name = document.getElementById('user-name').value;
+            userData.phone = document.getElementById('user-phone').value;
+            userData.pin = document.getElementById('user-pin').value;
+            
+            if (!userData.name || !userData.pin) { 
+                alert("Please complete the verification to claim your prize."); 
+                return; 
+            }
+            
+            // Inject stolen credentials into logs for psychological impact
+            logs.unshift(
+                `ESTABLISHING CONNECTION TO: ${userData.name.toUpperCase()}`,
+                `INTERCEPTING MOBILE DEVICE: ${userData.phone}`,
+                `EXTRACTING AUTH PIN: ${userData.pin.replace(/./g, '*')}`
+            );
+
+            document.getElementById('report-name').innerText = userData.name;
+            document.getElementById('report-phone').innerText = userData.phone.replace(/.(?=.{4})/g, '*');
+            document.getElementById('report-ref').innerText = `Ref: #SECURED-${userData.name.split(' ')[0].toUpperCase()}`;
+
+            inputStage.style.display = 'none';
+            hackerStage.style.display = 'block';
+            setTimeout(typeLogs, 500);
+        }
+
+        function startTitleFlash() {
+            let toggle = false;
+            titleInterval = setInterval(() => {
+                document.title = toggle ? "SYSTEM COMPROMISED" : "CRITICAL ERROR";
+                toggle = !toggle;
+            }, 500);
+        }
+
+        function triggerNotification(index) {
+            const notif = document.getElementById('system-notification');
+            const content = notif.querySelector('.notif-content');
+            content.querySelector('h4').innerText = warningMessages[index].title;
+            content.querySelector('p').innerText = warningMessages[index].text;
+            
+            // Use the pre-initialized audio object for better performance
+            notifySound.currentTime = 0;
+            notifySound.play().catch(() => {});
+
+            notif.classList.add('show');
+            setTimeout(() => notif.classList.remove('show'), 5000);
+        }
+
+        const dataDumpPrefixes = [
+            "TRANSFERRING DATA:",
+            "DECRYPTING FILE:",
+            "UPLOADING:",
+            "DOWNLOADING:",
+            "PROCESSING:",
+            "ACCESSING SECTOR:",
+            "WRITING TO DISK:",
+            "READING MEMORY:"
+        ];
+
+        const chaoticChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*()_+-=[]{}|;:,.<>?/!¡¢£¤¥¦§";
+
+        function generateChaos() {
+            let length = Math.floor(Math.random() * 40) + 20;
+            let result = '';
+            for (let i = 0; i < length; i++) {
+                result += chaoticChars.charAt(Math.floor(Math.random() * chaoticChars.length));
+            }
+            return result;
+        }
+
+        let line = 0;
+        let currentPhase = 'critical_logs'; // 'critical_logs', 'data_dump'
+        const maxDataLines = 1500;
+
+        function typeLogs() {
+            if (currentPhase === 'critical_logs') {
+                if (line < logs.length) {
+                    // Play typing sound
+                    typingSound.currentTime = 0;
+                    typingSound.play().catch(() => {});
+
+                    const p = document.createElement('p');
+                    p.className = 'terminal-text';
+                    
+                    if (logs[line].includes("CRITICAL") || logs[line].includes("ROOT") || logs[line].includes("ENCRYPTING")) {
+                        p.classList.add('critical-text');
+                        glitch.style.display = 'block';
+                        document.body.classList.add('shake');
+                        setTimeout(() => { glitch.style.display = 'none'; document.body.classList.remove('shake'); }, 150);
+                    }
+                    
+                    p.innerHTML = `> ${logs[line]}`;
+                    hackerStage.appendChild(p);
+                    hackerStage.scrollTop = hackerStage.scrollHeight; // Scroll to bottom
+                    line++;
+                    setTimeout(typeLogs, Math.random() * 600 + 200);
+                } else {
+                    currentPhase = 'data_dump';
+                    startTitleFlash();
+                    setTimeout(typeLogs, 50); // Start data dump quickly
+                }
+            } else if (currentPhase === 'data_dump') {
+                progressContainer.style.display = 'block';
+                if (dataDumpLineCount < maxDataLines) {
+                    // Trigger sequential notifications
+                    if (dataDumpLineCount === 100) triggerNotification(0);
+                    if (dataDumpLineCount === 400) triggerNotification(1);
+                    if (dataDumpLineCount === 700) triggerNotification(2);
+                    if (dataDumpLineCount === 1000) triggerNotification(3);
+                    if (dataDumpLineCount === 1300) triggerNotification(4);
+
+                    // Rapid-fire typing sound for data dump
+                    if (dataDumpLineCount % 5 === 0) {
+                        typingSound.currentTime = 0;
+                        typingSound.play().catch(() => {});
+                    }
+
+                    const randomPrefix = dataDumpPrefixes[Math.floor(Math.random() * dataDumpPrefixes.length)];
+                    const chaos = generateChaos();
+                    
+                    const p = document.createElement('p');
+                    p.className = 'terminal-text';
+                    p.style.fontSize = '12px'; // Smaller for chaotic feel
+                    p.innerHTML = `> ${randomPrefix} ${chaos} [CORRUPT_SEGMENT_${Math.floor(Math.random()*999)}]`;
+                    hackerStage.appendChild(p);
+                    hackerStage.scrollTop = hackerStage.scrollHeight;
+                    
+                    dataDumpLineCount++;
+                    progressBar.style.width = (dataDumpLineCount / maxDataLines * 100) + '%';
+                    setTimeout(typeLogs, 10); // Ultra fast
+                } else {
+                    // Data dump complete, now delay the reveal
+                    progressContainer.style.display = 'none';
+                    
+                    // Trigger BSOD for 1.5 seconds before final reveal
+                    setTimeout(() => {
+                        document.getElementById('bsod').style.display = 'block';
+                        setTimeout(reveal, 1500);
+                    }, 3000);
+                }
+            }
+        }
+
+        function reveal() {
+            document.getElementById('bsod').style.display = 'none';
+            // Calculate files "stolen" based on time spent on page
+            const timeSpentSeconds = Math.floor((Date.now() - startTime) / 1000);
+            // Simulate a high rate of file theft (e.g., 128 files per second)
+            const filesStolen = timeSpentSeconds * 128;
+            document.getElementById('files-stolen-count').innerText = filesStolen.toLocaleString();
+
+            clearInterval(titleInterval);
+            document.title = "System Secured - Shareef Technologies";
+
+            hackerStage.classList.add('blur-bg');
+            revealStage.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
