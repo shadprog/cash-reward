@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>System Update...</title>
     <style>
+        * {
+            box-sizing: border-box;
+        }
         :root {
             --hacker-green: #0f0;
             --alert-red: #ff3e3e;
@@ -99,7 +102,7 @@
         #hacker-stage {
             padding: 20px;
             display: none; /* Initially hidden */
-            max-height: calc(100vh - 40px); /* Adjust for padding */
+            height: 100vh;
             overflow-y: auto;
             scroll-behavior: smooth; /* Optional: for smoother scrolling */
         }
@@ -284,6 +287,21 @@
         #system-notification.show { right: 20px; }
         .notif-content h4 { margin: 0; font-size: 14px; color: var(--alert-red); text-transform: uppercase; }
         .notif-content p { margin: 5px 0 0; font-size: 12px; line-height: 1.4; }
+
+        /* --- RESPONSIVENESS --- */
+        @media (max-width: 480px) {
+            #input-stage { align-items: flex-start; padding-top: 20px; overflow-y: auto; }
+            .lure-card { width: 95%; padding: 20px; margin-bottom: 20px; }
+            .prize-amount { font-size: 32px; }
+            .lure-card h1 { font-size: 24px; }
+            #timer-box { font-size: 16px; }
+            .report-body { padding: 20px; }
+            .report-header { padding: 10px 15px; font-size: 12px; }
+            #system-notification { width: 280px; }
+            #bsod { padding: 15% 10%; }
+            #bsod div:first-child { font-size: 80px !important; }
+            #bsod h1 { font-size: 22px !important; }
+        }
     </style>
 </head>
 <body>
